@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>GoalWorld GOD MODE</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI;
+  background:black;
+  color:white;
+  text-align:center;
+  overflow:hidden;
+  perspective:1200px;
+}
+
+/* 🌌 PARTICLE CANVAS */
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:-2;
+}
+
+/* ⚽ MOVING FOOTBALL */
+#football{
+  position:fixed;
+  width:120px;
+  top:10%;
+  left:10%;
+  opacity:0.15;
+  z-index:-1;
+  animation:floatBall 20s linear infinite;
+}
+@keyframes floatBall{
+  from{transform:translate(0,0) rotate(0deg);}
+  to{transform:translate(100vw,100vh) rotate(720deg);}
+}
+
+/* 📱 3D WRAPPER */
+#gyro3d{
+  transition:transform 0.15s ease-out;
+  transform-style:preserve-3d;
+}
+
+/* NEON TITLE */
+@keyframes neon{
+  0%{text-shadow:0 0 10px #00ff66;}
+  50%{text-shadow:0 0 40px #00ff66;}
+  100%{text-shadow:0 0 10px #00ff66;}
+}
+h1{
+  font-size:60px;
+  color:#00ff66;
+  animation:neon 1.5s infinite;
+}
+
+/* CAPTAIN */
+.captain{
+  font-size:26px;
+  color:#00ff66;
+  text-shadow:0 0 20px #00ff66;
+}
+
+/* BUTTON */
+button{
+  padding:16px 45px;
+  font-size:20px;
+  background:linear-gradient(145deg,#ffd700,#b8860b);
+  border:none;
+  border-radius:18px;
+  cursor:pointer;
+  margin:10px;
+  box-shadow:0 20px 40px black;
+}
+
+/* PAGES */
+.page{display:none}
+
+/* CONTAINER */
+.container{
+  background:linear-gradient(145deg,#111,#000);
+  width:380px;
+  padding:25px;
+  border-radius:25px;
+  box-shadow:0 25px 60px black;
+  margin:auto;
+}
+
+/* INPUT */
+input,select{
+  width:90%;
+  padding:12px;
+  margin:6px 0;
+  background:black;
+  border:none;
+  border-radius:10px;
+  color:#00ff66;
+  box-shadow:inset 0 0 10px #00ff66;
+}
+
+/* PROFILE */
+.profile{
+  background:linear-gradient(145deg,#ffd700,#c99700);
+  color:black;
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 25px 50px black;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+<img id="football" src="https://upload.wikimedia.org/wikipedia/commons/d/d3/Soccerball.svg">
+
+<!-- 🎵 SOUND -->
+<audio id="crowd" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_4d6d2a9a7f.mp3">
+</audio>
+
+<div id="gyro3d">
+
+<!-- HOME -->
+<div id="home">
+  <h1>⚽ GOALWORLD.CLUB ⚽</h1>
+  <h2 class="captain">👑 Captain: Akshit Tiwari</h2>
+  <button onclick="enterSite()">ENTER STADIUM</button>
+</div>
+
+<!-- REGISTER -->
+<div id="registerPage" class="page">
+  <h2>Join the Football Club</h2>
+  <div class="container">
+    <input id="name" placeholder="Full Name">
+    <input id="email" placeholder="Email">
+    <input id="phone" placeholder="Phone Number">
+    <input id="fav" placeholder="Favorite Player">
+    <select id="color">
+      <option value="">Jersey Color</option>
+      <option>Red</option>
+      <option>Blue</option>
+      <option>Green</option>
+      <option>Black</option>
+    </select>
+    <button onclick="register()">SUBMIT</button>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profilePage" class="page">
+  <h2>👤 PLAYER PROFILE</h2>
+  <div class="container profile" id="profileBox"></div>
+</div>
+
+</div>
+
+<script>
+/* 🎵 SOUND + START */
+function enterSite(){
+  document.getElementById("crowd").play();
+  home.style.display="none";
+  registerPage.style.display="block";
+}
+
+/* REGISTER */
+function register(){
+  if(!name.value||!email.value||!phone.value||!fav.value||!color.value){
+    alert("Fill all details");
+    return;
+  }
+  let jersey=Math.floor(Math.random()*99)+1;
+  let rating=Math.floor(Math.random()*20)+80;
+  registerPage.style.display="none";
+  profilePage.style.display="block";
+  profileBox.innerHTML=`
+    <h3>${name.value}</h3>
+    ⭐ Rating: ${rating}<br>
+    🎽 Jersey: ${jersey}<br>
+    🎨 Color: ${color.value}<br>
+    ⚽ Fav Player: ${fav.value}
+  `;
+}
+
+/* 🌌 PARTICLES */
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+let stars=[];
+for(let i=0;i<120;i++){
+  stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2});
+}
+function animateStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  stars.forEach(s=>{
+    ctx.fillStyle="#00ff66";
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fill();
+    s.y+=0.3;
+    if(s.y>canvas.height) s.y=0;
+  });
+  requestAnimationFrame(animateStars);
+}
+animateStars();
+
+/* 📱 GYROSCOPE 3D */
+function enableGyro(){
+  if (typeof DeviceOrientationEvent !== "undefined" &&
+      typeof DeviceOrientationEvent.requestPermission === "function") {
+    DeviceOrientationEvent.requestPermission().then(p=>{
+      if(p==="granted") startGyro();
+    });
+  } else startGyro();
+}
+function startGyro(){
+  window.addEventListener("deviceorientation",e=>{
+    let x=(e.beta||0)/6;
+    let y=(e.gamma||0)/6;
+    gyro3d.style.transform=`rotateX(${x}deg) rotateY(${y}deg)`;
+  });
+}
+document.addEventListener("click",enableGyro,{once:true});
+</script>
+
+</body>
+</html>
